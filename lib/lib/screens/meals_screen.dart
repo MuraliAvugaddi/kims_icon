@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../controllers/feature_controllers.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api.dart';
+import '../core/api_config.dart';
 import '../core/theme.dart';
 import '../core/util.dart';
 import '../core/widgets.dart';
@@ -17,6 +18,15 @@ class MealsScreen extends StatelessWidget {
     await guard(context, () async {
       final url = await Get.find<MealsController>().downloadUrl(query);
       final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (!ok) throw ApiException('Could not open the download. Please try again.');
+    });
+  }
+
+  // Excel of everybody in hospital: floor, block, room/bed, patient, UHID, doctor, nurse.
+  Future<void> _downloadPatients(BuildContext context) async {
+    await guard(context, () async {
+      final r = await Api.getMap(Endpoints.patientsTodayLink);
+      final ok = await launchUrl(Uri.parse('${Api.origin}${str(r['path'])}'), mode: LaunchMode.externalApplication);
       if (!ok) throw ApiException('Could not open the download. Please try again.');
     });
   }
@@ -51,6 +61,30 @@ class MealsScreen extends StatelessWidget {
                   btn('All 3 meals', () => _download(context, {'meal': 'all'}), icon: Icons.download_outlined, ghost: true),
                 ]),
               ]),
+            ),
+            // who gets food: room + bed (A / B) + patient name — the list the serving staff tick off
+            Panel(
+              title: 'Who gets food (${asList(m['list']).length} patients)',
+              trailing: btn('Excel', () => _downloadPatients(context), icon: Icons.download_outlined, small: true),
+              child: asList(m['list']).isEmpty
+                  ? const EmptyBox('No patients in hospital')
+                  : Table(
+                      border: TableBorder(horizontalInside: BorderSide(color: Brand.line)),
+                      columnWidths: const {0: FixedColumnWidth(90), 1: FlexColumnWidth(3), 2: FlexColumnWidth(2)},
+                      children: [
+                        const TableRow(children: [
+                          Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('ROOM / BED', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Brand.muted))),
+                          Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('PATIENT NAME', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Brand.muted))),
+                          Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('FLOOR · BLOCK', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Brand.muted))),
+                        ]),
+                        for (final r in asList(m['list']))
+                          TableRow(children: [
+                            Padding(padding: const EdgeInsets.symmetric(vertical: 9), child: Text(str(r['bed']), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Brand.ink))),
+                            Padding(padding: const EdgeInsets.symmetric(vertical: 9), child: Text(str(r['patient']), style: const TextStyle(fontWeight: FontWeight.w700))),
+                            Padding(padding: const EdgeInsets.symmetric(vertical: 9), child: Text('${str(r['floor'])} · ${str(r['block'])}', style: const TextStyle(color: Brand.muted, fontSize: 13))),
+                          ]),
+                      ],
+                    ),
             ),
             Panel(
               title: 'Last 7 days — plates made and meals served',

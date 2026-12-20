@@ -1,21 +1,20 @@
 // api_config.dart — THE ONE PLACE for the server address and every API endpoint.
 //
-// 1) Chrome on the same PC:   'http://localhost:3000'
-// 2) Phone on the same Wi-Fi: your ipconfig number, e.g. 'http://10.85.175.33:3000'
-// 3) Going live on Vercel:    your domain, e.g. 'https://care.kimsicon.com'
+// 1) Testing on your PC / phone:   put your ipconfig number in [serverUrl]  (keep :3000)
+// 2) Going live on Vercel:         put your domain, for example  https://care.kimsicon.com
 //
 // The app adds "/api" by itself. You do not need to touch any other file.
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 
 class ApiConfig {
   // ====== CHANGE THIS LINE ======
+  // Your PC's IPv4 address from `ipconfig` + the backend port:
   static const String serverUrl = 'http://localhost:3000';
-  // Phone example:     'http://10.85.175.33:3000'
-  // Live example:      'https://care.kimsicon.com'
-  // Android emulator:  'http://10.0.2.2:3000'
+  // Live example:  static const String serverUrl = 'https://care.kimsicon.com';
+  // Android emulator:  'http://10.0.2.2:3000'      Chrome on the same PC:  'http://localhost:3000'
   // ==============================
 
-  // Can also be given when running:  flutter run --dart-define=SERVER_URL=http://localhost:3000
+  // Can also be given when running:  flutter run --dart-define=SERVER_URL=http://192.168.43.3:3000
   static const String _fromBuild = String.fromEnvironment('SERVER_URL');
 
   /// The address used when the user has not typed another one on the login screen.
@@ -86,5 +85,7 @@ class Endpoints {
   static const mealsPreview = '/meals/preview';
   static const mealsFiles = '/meals/files';
   static const mealsLink = '/meals/link';
+  static const patientsToday = '/patients/today';
+  static const patientsTodayLink = '/patients/today/link';
   static const mealsHistory = '/meals/history';
 }

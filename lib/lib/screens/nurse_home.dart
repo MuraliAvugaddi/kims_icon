@@ -7,7 +7,7 @@ import '../core/api.dart';
 import '../core/theme.dart';
 import '../core/util.dart';
 import '../core/widgets.dart';
-import 'bed_map_screen.dart' show BoardCard, BoardRow;
+import 'board_card.dart';
 import 'patient_sheet.dart';
 
 class NurseHome extends StatelessWidget {

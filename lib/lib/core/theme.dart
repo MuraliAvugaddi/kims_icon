@@ -2,11 +2,11 @@
 import 'package:flutter/material.dart';
 
 class Brand {
-  static const teal = Color(0xFF0C6C90);
-  static const tealDark = Color(0xFF084B66);
-  static const tealSoft = Color(0xFFE3F1F6);
-  static const crimson = Color(0xFFBE2A4F);
-  static const crimsonSoft = Color(0xFFF9E3E9);
+  static const teal = Color(0xFF0070A0);
+  static const tealDark = Color(0xFF004B6B);
+  static const tealSoft = Color(0xFFE0F0F7);
+  static const crimson = Color(0xFFD81030);
+  static const crimsonSoft = Color(0xFFFCE4E8);
   static const green = Color(0xFF1E9E5E);
   static const greenSoft = Color(0xFFDDF4E8);
   static const amber = Color(0xFFE0A21B);
@@ -15,9 +15,9 @@ class Brand {
   static const blueSoft = Color(0xFFDCEEFA);
   static const grey = Color(0xFF6B7F8A);
   static const greySoft = Color(0xFFE9EEF1);
-  static const ink = Color(0xFF12303D);
+  static const ink = Color(0xFF0F2A38);
   static const muted = Color(0xFF5C7280);
-  static const bg = Color(0xFFF3F8FA);
+  static const bg = Color(0xFFF2F7FA);
   static const line = Color(0xFFDDE7EC);
 }
 

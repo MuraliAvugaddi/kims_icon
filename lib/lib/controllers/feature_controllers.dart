@@ -134,6 +134,8 @@ class RoundsController extends DataController<JsonList> {
 /// Meals: plate counts + saved Excel files.
 class MealsController extends DataController<Json> {
   @override
+  Duration? get refreshEvery => const Duration(seconds: 60);
+  @override
   Future<Json> load() async {
     final m = await Api.getMap(Endpoints.mealsPreview);
     final f = await Api.getList(Endpoints.mealsFiles);
@@ -144,6 +146,20 @@ class MealsController extends DataController<Json> {
   /// A 3-minute download link for the Excel. Returns the full web address to open.
   Future<String> downloadUrl(Map<String, String> query) async {
     final r = await Api.getMap(Endpoints.mealsLink, query: query);
+    return '${Api.origin}${str(r['path'])}';
+  }
+}
+
+/// Everybody in hospital now, grouped by floor (the list behind the big "Patients" number).
+class PatientsTodayController extends DataController<Json> {
+  @override
+  Duration? get refreshEvery => const Duration(seconds: 45);
+  @override
+  Future<Json> load() => Api.getMap(Endpoints.patientsToday);
+
+  /// 3-minute link for the Excel of this list.
+  Future<String> downloadUrl() async {
+    final r = await Api.getMap(Endpoints.patientsTodayLink);
     return '${Api.origin}${str(r['path'])}';
   }
 }
