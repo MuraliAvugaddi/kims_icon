@@ -1,8 +1,7 @@
 // api_config.dart — THE ONE PLACE for the server address and every API endpoint.
 //
-// 1) Live server (Render):         serverUrl = 'https://backend-gbzl.onrender.com'
-// 2) Testing on your own PC:       serverUrl = 'http://localhost:3000'   (Chrome on the same PC)
-//                                  or your ipconfig number for a phone, for example 'http://192.168.1.5:3000'
+// Live server (Render):   serverUrl = 'https://backend-gbzl.onrender.com'
+// Own PC test:            serverUrl = 'http://localhost:3000'
 //
 // The app adds "/api" by itself. You do not need to touch any other file.
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
@@ -19,8 +18,10 @@ class ApiConfig {
 
   /// The address used when the user has not typed another one on the login screen.
   static String get baseUrl {
-    // Flutter web build served by the backend itself (https://domain/app/) -> same website
-    if (kIsWeb && kReleaseMode) return '${Uri.base.origin}/api';
+    // Only when the website is served BY the backend itself (https://backend.../app/)
+    // the API is on the same address. On Vercel (or anywhere else) use serverUrl.
+    if (kIsWeb && kReleaseMode && Uri.base.path.startsWith('/app'))
+      return '${Uri.base.origin}/api';
     final s = _fromBuild.isNotEmpty ? _fromBuild : serverUrl;
     return '${s.replaceAll(RegExp(r'/+$'), '')}/api';
   }
@@ -44,11 +45,14 @@ class Endpoints {
   static const floors = '/floors';
   static const wards = '/wards';
   static const rooms = '/rooms';
-  static const roomsRate = '/rooms/rate'; // bulk price for a block / floor / room type
+  static const roomsRate =
+      '/rooms/rate'; // bulk price for a block / floor / room type
   static String floor(String id) => '/floors/$id';
-  static String ward(String id) => '/wards/$id'; // a ward is also called a block
+  static String ward(String id) =>
+      '/wards/$id'; // a ward is also called a block
   static String room(String id) => '/rooms/$id';
-  static String roomBeds(String id) => '/rooms/$id/beds'; // POST {count} adds beds
+  static String roomBeds(String id) =>
+      '/rooms/$id/beds'; // POST {count} adds beds
   static String bed(String id) => '/beds/$id'; // DELETE removes a free bed
   static const availability = '/availability';
   static const settings = '/settings';
