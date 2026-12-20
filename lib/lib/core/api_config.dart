@@ -20,8 +20,7 @@ class ApiConfig {
   static String get baseUrl {
     // Only when the website is served BY the backend itself (https://backend.../app/)
     // the API is on the same address. On Vercel (or anywhere else) use serverUrl.
-    if (kIsWeb && kReleaseMode && Uri.base.path.startsWith('/app'))
-      return '${Uri.base.origin}/api';
+    if (kIsWeb && kReleaseMode && Uri.base.path.startsWith('/app')) return '${Uri.base.origin}/api';
     final s = _fromBuild.isNotEmpty ? _fromBuild : serverUrl;
     return '${s.replaceAll(RegExp(r'/+$'), '')}/api';
   }
@@ -45,14 +44,11 @@ class Endpoints {
   static const floors = '/floors';
   static const wards = '/wards';
   static const rooms = '/rooms';
-  static const roomsRate =
-      '/rooms/rate'; // bulk price for a block / floor / room type
+  static const roomsRate = '/rooms/rate'; // bulk price for a block / floor / room type
   static String floor(String id) => '/floors/$id';
-  static String ward(String id) =>
-      '/wards/$id'; // a ward is also called a block
+  static String ward(String id) => '/wards/$id'; // a ward is also called a block
   static String room(String id) => '/rooms/$id';
-  static String roomBeds(String id) =>
-      '/rooms/$id/beds'; // POST {count} adds beds
+  static String roomBeds(String id) => '/rooms/$id/beds'; // POST {count} adds beds
   static String bed(String id) => '/beds/$id'; // DELETE removes a free bed
   static const availability = '/availability';
   static const settings = '/settings';
