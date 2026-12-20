@@ -1,17 +1,16 @@
 // api_config.dart — THE ONE PLACE for the server address and every API endpoint.
 //
-// 1) Testing on your PC / phone:   put your ipconfig number in [serverUrl]  (keep :3000)
-// 2) Going live on Vercel:         put your domain, for example  https://care.kimsicon.com
+// Live server (Render):   serverUrl = 'https://backend-gbzl.onrender.com'
+// Own PC test:            serverUrl = 'http://localhost:3000'
 //
 // The app adds "/api" by itself. You do not need to touch any other file.
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 
 class ApiConfig {
   // ====== CHANGE THIS LINE ======
-  // Your PC's IPv4 address from `ipconfig` + the backend port:
-  static const String serverUrl = 'http://localhost:3000';
-  // Live example:  static const String serverUrl = 'https://care.kimsicon.com';
-  // Android emulator:  'http://10.0.2.2:3000'      Chrome on the same PC:  'http://localhost:3000'
+  static const String serverUrl = 'https://backend-gbzl.onrender.com';
+  // Own PC test:        'http://localhost:3000'
+  // Android emulator:   'http://10.0.2.2:3000'
   // ==============================
 
   // Can also be given when running:  flutter run --dart-define=SERVER_URL=http://192.168.43.3:3000
@@ -19,8 +18,9 @@ class ApiConfig {
 
   /// The address used when the user has not typed another one on the login screen.
   static String get baseUrl {
-    // Flutter web build served by the backend itself (https://domain/app/) -> same website
-    if (kIsWeb && kReleaseMode) return '${Uri.base.origin}/api';
+    // Only when the website is served BY the backend itself (https://backend.../app/)
+    // the API is on the same address. On Vercel (or anywhere else) use serverUrl.
+    if (kIsWeb && kReleaseMode && Uri.base.path.startsWith('/app')) return '${Uri.base.origin}/api';
     final s = _fromBuild.isNotEmpty ? _fromBuild : serverUrl;
     return '${s.replaceAll(RegExp(r'/+$'), '')}/api';
   }
@@ -58,31 +58,4 @@ class Endpoints {
 
   // patients / admissions
   static const admissions = '/admissions';
-  static const patients = '/patients';
-  static String admission(String id) => '/admissions/$id';
-  static String admissionNote(String id) => '/admissions/$id/note';
-  static String planDischarge(String id) => '/admissions/$id/plan-discharge';
-  static String discharge(String id) => '/admissions/$id/discharge';
-  static String transfer(String id) => '/admissions/$id/transfer';
-  static String assignNurse(String id) => '/admissions/$id/assign-nurse';
-
-  // people
-  static const nurses = '/nurses';
-  static const layoutFloor2 = '/layout/floor2';
-  static const users = '/users';
-  static String user(String id) => '/users/$id';
-
-  // care rounds + issues
-  static const careRooms = '/care/rooms';
-  static const careRounds = '/care/rounds';
-  static const tickets = '/tickets';
-  static String ticket(String id) => '/tickets/$id';
-
-  // meals
-  static const mealsPreview = '/meals/preview';
-  static const mealsFiles = '/meals/files';
-  static const mealsLink = '/meals/link';
-  static const patientsToday = '/patients/today';
-  static const patientsTodayLink = '/patients/today/link';
-  static const mealsHistory = '/meals/history';
-}
+  static const
