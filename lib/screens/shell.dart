@@ -154,8 +154,8 @@ class _ShellState extends State<Shell> {
       child: SafeArea(
         child: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-            child: Image.asset('assets/logo.png', height: 56, errorBuilder: (_, __, ___) => const Text('KIMS ICON', style: TextStyle(fontWeight: FontWeight.w800, color: Brand.teal, fontSize: 20))),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+            child: Image.asset('assets/logo.png', height: 46, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Text('KIMS ICON', style: TextStyle(fontWeight: FontWeight.w800, color: Brand.teal, fontSize: 20))),
           ),
           const Divider(height: 1),
           Expanded(
@@ -166,7 +166,7 @@ class _ShellState extends State<Shell> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Material(
-                    color: i == idx ? Brand.teal : Colors.transparent,
+                    color: i == idx ? Brand.tealSoft : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
@@ -177,9 +177,9 @@ class _ShellState extends State<Shell> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         child: Row(children: [
-                          Icon(items[i].icon, size: 21, color: i == idx ? Colors.white : Brand.muted),
+                          Icon(items[i].icon, size: 21, color: i == idx ? Brand.crimson : Brand.muted),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(items[i].label, style: TextStyle(fontWeight: FontWeight.w600, color: i == idx ? Colors.white : Brand.muted))),
+                          Expanded(child: Text(items[i].label, style: TextStyle(fontWeight: i == idx ? FontWeight.w800 : FontWeight.w600, color: i == idx ? Brand.teal : Brand.muted))),
                         ]),
                       ),
                     ),

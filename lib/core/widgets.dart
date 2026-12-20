@@ -60,27 +60,38 @@ class StatTile extends StatelessWidget {
   final String label;
   final String? sub;
   final Color color;
-  const StatTile(this.value, this.label, {super.key, this.sub, this.color = Brand.teal});
+  final IconData? icon;
+  final VoidCallback? onTap; // when set, the tile is a button (shows a small arrow)
+  const StatTile(this.value, this.label, {super.key, this.sub, this.color = Brand.teal, this.icon, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Brand.line), borderRadius: BorderRadius.circular(14)),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(width: 4, color: color),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Brand.ink)),
-                  const SizedBox(height: 2),
-                  Text(label.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.muted, letterSpacing: .4)),
-                  if (sub != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub!, style: const TextStyle(fontSize: 12, color: Brand.muted))),
-                ]),
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: Brand.line)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (icon != null)
+              Container(
+                width: 44,
+                height: 44,
+                margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(13)),
+                child: Icon(icon, color: color, size: 23),
               ),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(value, style: TextStyle(fontSize: 28, height: 1.1, fontWeight: FontWeight.w800, color: onTap != null ? color : Brand.ink)),
+                const SizedBox(height: 3),
+                Text(label.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.muted, letterSpacing: .5)),
+                if (sub != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(sub!, style: const TextStyle(fontSize: 12, color: Brand.muted))),
+                if (onTap != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Tap to see list  →', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color))),
+              ]),
             ),
           ]),
         ),

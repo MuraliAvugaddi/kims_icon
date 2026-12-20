@@ -2,7 +2,7 @@
 // Every call sends "Authorization: Bearer <token>". A wrong/expired token (401) sends the user back to login.
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_config.dart';
@@ -23,7 +23,8 @@ class Api {
   static void Function()? onUnauthorized;
 
   // The server address comes from lib/core/api_config.dart  (ApiConfig.serverUrl).
-  // A different address typed on the login screen ("Server address") is saved and wins.
+  // On a phone/desktop app, an address typed on the login screen ("Server address") is saved and wins.
+  // In Chrome (web) the address ALWAYS comes from api_config.dart.
 
   static String get role => str(user['role']);
   static String get name => str(user['name']);
@@ -32,7 +33,8 @@ class Api {
   static Future<void> init() async {
     final p = await SharedPreferences.getInstance();
     token = p.getString('token');
-    final saved = p.getString('apiBase') ?? '';
+    if (kIsWeb) await p.remove('apiBase'); // forget any old address saved in the browser
+    final saved = kIsWeb ? '' : (p.getString('apiBase') ?? '');
     base = saved.isNotEmpty ? saved : ApiConfig.baseUrl;
     final u = p.getString('user');
     if (u != null) {
@@ -46,6 +48,10 @@ class Api {
 
   // "https://my-hospital.vercel.app" -> "https://my-hospital.vercel.app/api"
   static Future<void> setBase(String v) async {
+    if (kIsWeb) {
+      base = ApiConfig.baseUrl; // web: never use a typed/saved address
+      return;
+    }
     var s = v.trim();
     while (s.endsWith('/')) {
       s = s.substring(0, s.length - 1);

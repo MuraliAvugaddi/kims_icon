@@ -47,6 +47,59 @@ class _BedMapScreenState extends State<BedMapScreen> {
     if (changed == true) await reload();
   }
 
+  // ---- top: floor tabs (underline style) ----
+  Widget _floorTabs(List floors) {
+    Widget tab(String label, bool on, VoidCallback tap) => InkWell(
+          onTap: tap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+            margin: const EdgeInsets.only(right: 22),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: on ? Brand.crimson : Colors.transparent, width: 3))),
+            child: Text(label, style: TextStyle(fontSize: 15, fontWeight: on ? FontWeight.w800 : FontWeight.w600, color: on ? Brand.ink : Brand.muted)),
+          ),
+        );
+    return Container(
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Brand.line))),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          tab('All floors', _floor == null, () => setState(() => _floor = null)),
+          for (final f in floors) tab(str(f['name']), _floor == str(f['name']), () => setState(() => _floor = str(f['name']))),
+        ]),
+      ),
+    );
+  }
+
+  // ---- the 5 status numbers, they also work as filters ----
+  Widget _statusStrip(Map<String, int> counts, int total) {
+    Widget cell(String? st, String label, int n, Color c) {
+      final on = _status == st;
+      return InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => setState(() => _status = on ? null : st),
+        child: Container(
+          width: 118,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: on ? c.withOpacity(.10) : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: on ? c : Brand.line, width: on ? 1.6 : 1),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$n', style: TextStyle(fontSize: 24, height: 1.1, fontWeight: FontWeight.w800, color: c)),
+            const SizedBox(height: 2),
+            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Brand.muted)),
+          ]),
+        ),
+      );
+    }
+
+    return Wrap(spacing: 10, runSpacing: 10, children: [
+      cell(null, 'All beds', total, Brand.ink),
+      for (final st in _statuses) cell(st, statusLabel(st), counts[st] ?? 0, statusColor(st)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetX<BedMapController>(
@@ -70,7 +123,7 @@ class _BedMapScreenState extends State<BedMapScreen> {
         for (final f in floors) {
           if (_floor != null && str(f['name']) != _floor) continue;
           for (final w in asList(f['wards'])) {
-            final roomCards = <Widget>[];
+            final cards = <Widget>[];
             var wardFree = 0, wardTotal = 0;
             for (final r in asList(w['rooms'])) {
               final beds = asList(r['beds']);
@@ -78,110 +131,122 @@ class _BedMapScreenState extends State<BedMapScreen> {
               wardFree += beds.where((b) => str(b['status']) == 'AVAILABLE').length;
               final shown = beds.where((b) => _match(r, b)).toList();
               if (shown.isEmpty) continue;
-              roomCards.add(Panel(
-                padding: const EdgeInsets.all(12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Text('Room ${str(r['roomNo'])}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Brand.ink)),
-                    if (intOf(r['openTickets']) > 0) ...[const SizedBox(width: 8), Pill('${intOf(r['openTickets'])} issue', bg: Brand.crimsonSoft, fg: Brand.crimson)],
-                    const Spacer(),
-                    Pill(typeName(r['type'])),
-                  ]),
-                  gap(8),
-                  for (final b in shown) _bedRow(context, r, b, reload),
-                ]),
-              ));
+              cards.add(_RoomCard(room: r, beds: shown, onBed: (b) => _openBed(context, r, b, reload)));
             }
-            if (roomCards.isEmpty && (_status != null || _q.isNotEmpty)) continue;
+            if (cards.isEmpty && (_status != null || _q.isNotEmpty)) continue;
+            final used = wardTotal == 0 ? 0.0 : (wardTotal - wardFree) / wardTotal;
             blocks.add(Padding(
-              padding: const EdgeInsets.only(top: 6, bottom: 8),
-              child: Row(children: [
-                Text('${str(f['name'])} · ${str(w['name'])}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Brand.ink)),
+              padding: const EdgeInsets.fromLTRB(0, 22, 0, 10),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Container(width: 4, height: 22, decoration: BoxDecoration(color: Brand.teal, borderRadius: BorderRadius.circular(2))),
                 const SizedBox(width: 10),
-                Text('$wardFree free of $wardTotal beds', style: const TextStyle(color: Brand.muted, fontSize: 13)),
+                Flexible(child: Text(_floor == null ? '${str(f['name'])}  ·  ${str(w['name'])}' : str(w['name']), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Brand.ink))),
+                const SizedBox(width: 14),
+                SizedBox(width: 70, child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: used, minHeight: 6, backgroundColor: Brand.greySoft, color: Brand.crimson))),
+                const SizedBox(width: 10),
+                Text('$wardFree free of $wardTotal', style: const TextStyle(color: Brand.muted, fontSize: 13, fontWeight: FontWeight.w600)),
               ]),
             ));
-            blocks.add(Grid(minWidth: 290, children: roomCards));
+            blocks.add(Wrap(spacing: 12, runSpacing: 12, children: cards));
           }
         }
 
         return RefreshIndicator(
           onRefresh: reload,
           child: ListView(padding: kPagePad, children: [
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              ChoiceChip(label: const Text('All floors'), selected: _floor == null, onSelected: (_) => setState(() => _floor = null)),
-              for (final f in floors) ChoiceChip(label: Text(str(f['name'])), selected: _floor == str(f['name']), onSelected: (_) => setState(() => _floor = str(f['name']))),
-            ]),
-            gap(10),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              ChoiceChip(label: Text('All ($total)'), selected: _status == null, onSelected: (_) => setState(() => _status = null)),
-              for (final s in _statuses)
-                ChoiceChip(
-                  avatar: CircleAvatar(radius: 5, backgroundColor: statusColor(s)),
-                  label: Text('${statusLabel(s)} (${counts[s]})'),
-                  selected: _status == s,
-                  onSelected: (_) => setState(() => _status = _status == s ? null : s),
-                ),
-            ]),
-            gap(10),
-            TextField(decoration: dec('Search patient, UHID, room or comment…', suffix: const Icon(Icons.search)), onChanged: (v) => setState(() => _q = v.trim())),
-            gap(12),
-            if (!canEdit) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Tap an occupied bed to open the patient file.', style: TextStyle(color: Brand.muted, fontSize: 13))),
-            if (blocks.isEmpty) const EmptyBox('Nothing matches'),
+            _floorTabs(floors),
+            gap(14),
+            _statusStrip(counts, total),
+            gap(14),
+            TextField(decoration: dec('Search patient, UHID, room or comment', icon: Icons.search), onChanged: (v) => setState(() => _q = v.trim())),
+            if (!canEdit) const Padding(padding: EdgeInsets.only(top: 10), child: Text('Tap a bed with a patient name to open the file.', style: TextStyle(color: Brand.muted, fontSize: 13))),
+            if (blocks.isEmpty) const Padding(padding: EdgeInsets.only(top: 20), child: EmptyBox('Nothing matches')),
             ...blocks,
           ]),
         );
       }),
     );
   }
+}
 
-  Widget _bedRow(BuildContext context, Map<String, dynamic> room, Map<String, dynamic> bed, Future<void> Function() reload) {
-    final s = str(bed['status']);
-    final p = asMap(bed['patient']);
-    final planned = asMap(p['planned']);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => _openBed(context, room, bed, reload),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            decoration: BoxDecoration(color: statusSoft(s).withAlpha(110), border: Border.all(color: Brand.line), borderRadius: BorderRadius.circular(10)),
-            child: IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Container(width: 5, color: statusColor(s)),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Text('Bed ${str(bed['bedNo'])}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Brand.muted)),
-                        const Spacer(),
-                        Text(statusLabel(s).toUpperCase(), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11, color: statusColor(s))),
-                      ]),
-                      if (p.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Row(children: [
-                          Flexible(child: Text(str(p['name']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Brand.ink))),
-                        ]),
-                        Text('${str(p['age'])}y · ${str(p['doctor'])} · ${str(asMap(p['nurse'])['name'], 'no nurse')}', style: const TextStyle(fontSize: 12, color: Brand.muted)),
-                        if (planned.isNotEmpty) Text('Going home: ${slotNames[str(planned['slot'])] ?? ''}', style: const TextStyle(fontSize: 12, color: Brand.green, fontWeight: FontWeight.w700)),
-                      ],
-                      if (str(bed['note']).isNotEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(top: 6),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                          decoration: BoxDecoration(color: Brand.amberSoft, borderRadius: BorderRadius.circular(6)),
-                          child: Text(str(bed['note']), style: const TextStyle(fontSize: 12, color: Brand.ink)),
-                        ),
-                    ]),
-                  ),
-                ),
-              ]),
-            ),
+// One room = one small card. Beds are listed inside it, one slim line each: coloured dot, bed name, patient or "Free".
+// Big wards (4+ beds) get a wider card with two columns so they do not become a very long list.
+class _RoomCard extends StatelessWidget {
+  final Map<String, dynamic> room;
+  final List beds;
+  final void Function(Map<String, dynamic>) onBed;
+  const _RoomCard({required this.room, required this.beds, required this.onBed});
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = beds.length >= 4;
+    final maxW = MediaQuery.of(context).size.width - 32;
+    final w = (wide ? 420.0 : 206.0).clamp(0.0, maxW < 206 ? 206.0 : maxW).toDouble();
+    final issues = intOf(room['openTickets']);
+    final allFree = beds.every((b) => str(b['status']) == 'AVAILABLE');
+    final anyBusy = beds.any((b) => str(b['status']) == 'OCCUPIED');
+    final edge = anyBusy ? Brand.crimson : (allFree ? Brand.green : Brand.amber);
+    return Container(
+      width: w,
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Brand.line)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(height: 4, color: edge),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+            child: Row(children: [
+              Text(str(room['roomNo']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -.3)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(typeName(room['type']), overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Brand.muted, fontWeight: FontWeight.w600))),
+              if (issues > 0) Tooltip(message: '$issues open issue', child: const Icon(Icons.warning_amber_rounded, size: 18, color: Brand.crimson)),
+            ]),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            child: Wrap(children: [
+              for (final b in beds) SizedBox(width: wide ? (w - 12) / 2 : w - 12, child: _bedLine(asMap(b))),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _bedLine(Map<String, dynamic> b) {
+    final s = str(b['status']);
+    final p = asMap(b['patient']);
+    final home = asMap(p['planned']).isNotEmpty;
+    final note = str(b['note']);
+    final c = statusColor(s);
+    final single = beds.length == 1 && str(room['type']) == 'SINGLE';
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => onBed(b),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: Row(children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: c.withOpacity(.14), borderRadius: BorderRadius.circular(8)),
+            child: Text(single ? '●' : str(b['bedNo']), style: TextStyle(fontSize: single ? 10 : 12, fontWeight: FontWeight.w800, color: c)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: p.isNotEmpty
+                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(str(p['name']), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Brand.ink)),
+                    Text('${str(p['age'])}y · ${str(asMap(p['nurse'])['name'], 'no nurse')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Brand.muted)),
+                  ])
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(s == 'AVAILABLE' ? 'Free' : statusLabel(s), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: s == 'AVAILABLE' ? Brand.green : c)),
+                    if (note.isNotEmpty) Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Brand.muted)),
+                  ]),
+          ),
+          if (home) const Tooltip(message: 'Going home today', child: Icon(Icons.logout, size: 16, color: Brand.green)),
+        ]),
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../controllers/feature_controllers.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/api.dart';
+import '../core/api_config.dart';
 import '../core/theme.dart';
 import '../core/util.dart';
 import '../core/widgets.dart';
@@ -17,6 +18,15 @@ class MealsScreen extends StatelessWidget {
     await guard(context, () async {
       final url = await Get.find<MealsController>().downloadUrl(query);
       final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (!ok) throw ApiException('Could not open the download. Please try again.');
+    });
+  }
+
+  // Excel of everybody in hospital: floor, block, room/bed, patient, UHID, doctor, nurse.
+  Future<void> _downloadPatients(BuildContext context) async {
+    await guard(context, () async {
+      final r = await Api.getMap(Endpoints.patientsTodayLink);
+      final ok = await launchUrl(Uri.parse('${Api.origin}${str(r['path'])}'), mode: LaunchMode.externalApplication);
       if (!ok) throw ApiException('Could not open the download. Please try again.');
     });
   }
@@ -55,7 +65,7 @@ class MealsScreen extends StatelessWidget {
             // who gets food: room + bed (A / B) + patient name — the list the serving staff tick off
             Panel(
               title: 'Who gets food (${asList(m['list']).length} patients)',
-              trailing: const Text('Same list is in the Excel', style: TextStyle(color: Brand.muted, fontSize: 12)),
+              trailing: btn('Excel', () => _downloadPatients(context), icon: Icons.download_outlined, small: true),
               child: asList(m['list']).isEmpty
                   ? const EmptyBox('No patients in hospital')
                   : Table(

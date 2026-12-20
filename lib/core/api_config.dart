@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 class ApiConfig {
   // ====== CHANGE THIS LINE ======
   // Your PC's IPv4 address from `ipconfig` + the backend port:
-  static const String serverUrl = 'http://192.168.43.3:3000';
+  static const String serverUrl = 'http://localhost:3000';
   // Live example:  static const String serverUrl = 'https://care.kimsicon.com';
   // Android emulator:  'http://10.0.2.2:3000'      Chrome on the same PC:  'http://localhost:3000'
   // ==============================
@@ -82,5 +82,7 @@ class Endpoints {
   static const mealsPreview = '/meals/preview';
   static const mealsFiles = '/meals/files';
   static const mealsLink = '/meals/link';
+  static const patientsToday = '/patients/today';
+  static const patientsTodayLink = '/patients/today/link';
   static const mealsHistory = '/meals/history';
 }

@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../core/util.dart';
 import '../core/widgets.dart';
 import 'patient_sheet.dart';
+import 'patients_today_screen.dart';
 
 class OverviewScreen extends StatelessWidget {
   const OverviewScreen({super.key});
@@ -28,6 +29,50 @@ class OverviewScreen extends StatelessWidget {
         ]),
       );
 
+
+  // Big welcome banner in the logo colours: greeting, date, and the 3 numbers people look at first.
+  Widget _hero(BuildContext context, Map o, Map t, int soon) {
+    final h = DateTime.now().hour;
+    final hello = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final n = DateTime.now();
+    Widget big(String v, String l, {VoidCallback? onTap}) => InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white24)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(v, style: const TextStyle(fontSize: 30, height: 1.1, fontWeight: FontWeight.w800, color: Colors.white)),
+              Text(onTap != null ? '$l  →' : l, style: const TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Brand.tealDark, Brand.teal]),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [BoxShadow(color: Brand.teal.withOpacity(.25), blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Wrap(spacing: 20, runSpacing: 16, alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text('$hello, ${Api.name.split(' ').first}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+          const SizedBox(height: 4),
+          Text('${days[n.weekday - 1]}, ${n.day} ${months[n.month - 1]} ${n.year}  ·  KIMS Icon Hospital', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 10),
+          Container(width: 54, height: 4, decoration: BoxDecoration(color: Brand.crimson, borderRadius: BorderRadius.circular(4))),
+        ]),
+        Wrap(spacing: 10, runSpacing: 10, children: [
+          big('${intOf(t['OCCUPIED'])}', 'Patients', onTap: () => openPatientsToday(context)),
+          big('${intOf(t['AVAILABLE'])}', 'Free beds'),
+          big('${intOf(o['plannedToday'])}', 'Going home'),
+        ]),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetX<OverviewController>(
@@ -48,17 +93,18 @@ class OverviewScreen extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: reload,
           child: ListView(padding: kPagePad, children: [
-            Grid(minWidth: 200, children: [
-              StatTile('${intOf(t['total'])}', 'Total beds'),
-              StatTile('${intOf(t['OCCUPIED'])}', 'Occupied', sub: '${intOf(o['occupancyPct'])}% occupancy', color: Brand.crimson),
-              StatTile('${intOf(t['AVAILABLE'])}', 'Free now', sub: soon > 0 ? "+$soon after today's discharges" : null, color: Brand.green),
-              StatTile('$notReady', 'Not ready', sub: 'cleaning or repair', color: Brand.amber),
-              StatTile('${intOf(o['admittedToday'])} / ${intOf(o['dischargedToday'])}', 'Admitted / discharged today'),
-              StatTile('${intOf(o['plannedToday'])}', 'Going home today', sub: 'planned in doctor rounds', color: Brand.blue),
-              StatTile('${intOf(o['openTickets'])}', 'Open issues', sub: 'from room rounds', color: Brand.crimson),
-              StatTile(o['satisfaction'] == null ? '–' : '${o['satisfaction']} ★', 'Patient rating', sub: '${intOf(o['ratingCount'])} ratings this week', color: Brand.amber),
-              if (o['revenueToday'] != null) StatTile(inr(intOf(o['revenueToday'])), 'Bed revenue today', sub: 'estimate from room rates', color: Brand.green),
-              if (o['avgStayDays'] != null) StatTile('${o['avgStayDays']} d', 'Average stay', sub: 'last 30 days'),
+            _hero(context, o, t, soon),
+            gap(16),
+            Grid(minWidth: 220, children: [
+              StatTile('${intOf(t['OCCUPIED'])}', 'Patients in hospital', sub: '${intOf(o['occupancyPct'])}% beds used', color: Brand.crimson, icon: Icons.groups_2_outlined, onTap: () => openPatientsToday(context)),
+              StatTile('${intOf(t['AVAILABLE'])}', 'Free beds now', sub: soon > 0 ? "+$soon after today's discharges" : null, color: Brand.green, icon: Icons.bed_outlined),
+              StatTile('${intOf(o['admittedToday'])} / ${intOf(o['dischargedToday'])}', 'Admitted / discharged today', color: Brand.teal, icon: Icons.swap_horiz),
+              StatTile('${intOf(o['plannedToday'])}', 'Going home today', sub: 'planned in doctor rounds', color: Brand.blue, icon: Icons.home_outlined),
+              StatTile('$notReady', 'Beds not ready', sub: 'cleaning or repair', color: Brand.amber, icon: Icons.cleaning_services_outlined),
+              StatTile('${intOf(o['openTickets'])}', 'Open issues', sub: 'from room rounds', color: Brand.crimson, icon: Icons.report_problem_outlined),
+              StatTile(o['satisfaction'] == null ? '–' : '${o['satisfaction']} ★', 'Patient rating', sub: '${intOf(o['ratingCount'])} ratings this week', color: Brand.amber, icon: Icons.star_outline),
+              if (o['revenueToday'] != null) StatTile(inr(intOf(o['revenueToday'])), 'Bed revenue today', sub: 'estimate from room rates', color: Brand.green, icon: Icons.currency_rupee),
+              if (o['avgStayDays'] != null) StatTile('${o['avgStayDays']} d', 'Average stay', sub: 'last 30 days', color: Brand.teal, icon: Icons.timelapse),
             ]),
             gap(16),
             Grid(minWidth: 440, children: [
