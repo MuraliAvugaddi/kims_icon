@@ -1,17 +1,17 @@
 // api_config.dart — THE ONE PLACE for the server address and every API endpoint.
 //
-// 1) Testing on your PC / phone:   put your ipconfig number in [serverUrl]  (keep :3000)
-// 2) Going live on Vercel:         put your domain, for example  https://care.kimsicon.com
+// 1) Live server (Render):         serverUrl = 'https://backend-gbzl.onrender.com'
+// 2) Testing on your own PC:       serverUrl = 'http://localhost:3000'   (Chrome on the same PC)
+//                                  or your ipconfig number for a phone, for example 'http://192.168.1.5:3000'
 //
 // The app adds "/api" by itself. You do not need to touch any other file.
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 
 class ApiConfig {
   // ====== CHANGE THIS LINE ======
-  // Your PC's IPv4 address from `ipconfig` + the backend port:
-  static const String serverUrl = 'http://localhost:3000';
-  // Live example:  static const String serverUrl = 'https://care.kimsicon.com';
-  // Android emulator:  'http://10.0.2.2:3000'      Chrome on the same PC:  'http://localhost:3000'
+  static const String serverUrl = 'https://backend-gbzl.onrender.com';
+  // Own PC test:        'http://localhost:3000'
+  // Android emulator:   'http://10.0.2.2:3000'
   // ==============================
 
   // Can also be given when running:  flutter run --dart-define=SERVER_URL=http://192.168.43.3:3000
@@ -44,14 +44,11 @@ class Endpoints {
   static const floors = '/floors';
   static const wards = '/wards';
   static const rooms = '/rooms';
-  static const roomsRate =
-      '/rooms/rate'; // bulk price for a block / floor / room type
+  static const roomsRate = '/rooms/rate'; // bulk price for a block / floor / room type
   static String floor(String id) => '/floors/$id';
-  static String ward(String id) =>
-      '/wards/$id'; // a ward is also called a block
+  static String ward(String id) => '/wards/$id'; // a ward is also called a block
   static String room(String id) => '/rooms/$id';
-  static String roomBeds(String id) =>
-      '/rooms/$id/beds'; // POST {count} adds beds
+  static String roomBeds(String id) => '/rooms/$id/beds'; // POST {count} adds beds
   static String bed(String id) => '/beds/$id'; // DELETE removes a free bed
   static const availability = '/availability';
   static const settings = '/settings';
@@ -85,7 +82,9 @@ class Endpoints {
   static const mealsPreview = '/meals/preview';
   static const mealsFiles = '/meals/files';
   static const mealsLink = '/meals/link';
+  static const mealsHistory = '/meals/history';
+
+  // everybody in hospital now (the list behind the Patients number) + its Excel link
   static const patientsToday = '/patients/today';
   static const patientsTodayLink = '/patients/today/link';
-  static const mealsHistory = '/meals/history';
 }
