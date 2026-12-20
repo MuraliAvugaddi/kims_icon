@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 200" width="700" height="200">
+  <defs>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E23A55"/><stop offset="1" stop-color="#A81E3E"/></linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1590B8"/><stop offset="1" stop-color="#0A6A8F"/></linearGradient>
+  </defs>
+  <!-- person figure -->
+  <circle cx="104" cy="52" r="13" fill="url(#r)"/>
+  <!-- left arm: long blade up-left -->
+  <path d="M96 74 C70 66 44 48 14 22 C48 36 78 44 104 60 Z" fill="url(#r)"/>
+  <!-- right arm: long blade up-right -->
+  <path d="M112 72 C128 58 150 38 178 20 C160 46 138 66 118 84 Z" fill="url(#r)"/>
+  <!-- body: tapering sweep down-left -->
+  <path d="M92 80 C112 84 118 100 98 128 C84 148 62 160 40 168 C60 150 76 134 80 114 C82 100 82 90 92 80 Z" fill="url(#r)"/>
+  <!-- leg: second sweep down-right -->
+  <path d="M110 92 C124 104 130 124 120 150 C112 168 100 176 88 182 C102 160 106 140 104 122 C103 110 104 100 110 92 Z" fill="#C42343" opacity=".92"/>
+  <text x="200" y="118" font-family="Poppins" font-weight="700" font-size="80" letter-spacing="1" fill="url(#t)">KIMS-ICON</text>
+  <text x="262" y="166" font-family="Poppins" font-weight="500" font-size="23" letter-spacing="15" fill="#5C7280">HOSPITAL</text>
+</svg>
