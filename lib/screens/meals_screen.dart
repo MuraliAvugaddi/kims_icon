@@ -17,7 +17,7 @@ class MealsScreen extends StatelessWidget {
   Future<void> _download(BuildContext context, Map<String, String> query) async {
     await guard(context, () async {
       final url = await Get.find<MealsController>().downloadUrl(query);
-      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication, webOnlyWindowName: '_self');
       if (!ok) throw ApiException('Could not open the download. Please try again.');
     });
   }
@@ -26,7 +26,7 @@ class MealsScreen extends StatelessWidget {
   Future<void> _downloadPatients(BuildContext context) async {
     await guard(context, () async {
       final r = await Api.getMap(Endpoints.patientsTodayLink);
-      final ok = await launchUrl(Uri.parse('${Api.origin}${str(r['path'])}'), mode: LaunchMode.externalApplication);
+      final ok = await launchUrl(Uri.parse('${Api.origin}${str(r['path'])}'), mode: LaunchMode.externalApplication, webOnlyWindowName: '_self');
       if (!ok) throw ApiException('Could not open the download. Please try again.');
     });
   }
