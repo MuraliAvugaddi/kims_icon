@@ -4,9 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/feature_controllers.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../core/api.dart';
 import '../core/api_config.dart';
+import '../core/file_download.dart';
 import '../core/theme.dart';
 import '../core/util.dart';
 import '../core/widgets.dart';
@@ -17,8 +17,7 @@ class MealsScreen extends StatelessWidget {
   Future<void> _download(BuildContext context, Map<String, String> query) async {
     await guard(context, () async {
       final url = await Get.find<MealsController>().downloadUrl(query);
-      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication, webOnlyWindowName: '_self');
-      if (!ok) throw ApiException('Could not open the download. Please try again.');
+      await downloadFile(url, 'KIMS-meals-${query['meal'] ?? 'list'}.xlsx');
     });
   }
 
@@ -26,8 +25,7 @@ class MealsScreen extends StatelessWidget {
   Future<void> _downloadPatients(BuildContext context) async {
     await guard(context, () async {
       final r = await Api.getMap(Endpoints.patientsTodayLink);
-      final ok = await launchUrl(Uri.parse('${Api.origin}${str(r['path'])}'), mode: LaunchMode.externalApplication, webOnlyWindowName: '_self');
-      if (!ok) throw ApiException('Could not open the download. Please try again.');
+      await downloadFile('${Api.origin}${str(r['path'])}', 'KIMS-patients-in-hospital.xlsx');
     });
   }
 
